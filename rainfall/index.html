@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101933">
+<title>Rainfall</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath fill='%23ff4949' d='M0 8h1V6h2V4h3V3h4v1h3v2h2v2h1v1H0z'/%3E%3Cpath fill='%23ffdba2' d='M7 9h2v6H5v-2h2z'/%3E%3C/svg%3E">
+<style>
+*{box-sizing:border-box}
+html,body{width:100%;height:100%;margin:0;overflow:hidden;background:#101933;color:#eff7ff;user-select:none;-webkit-user-select:none}
+main{position:fixed;inset:0;touch-action:none;cursor:none}
+canvas{display:block;image-rendering:pixelated;pointer-events:none}
+main canvas{position:absolute;inset:0;width:100%;height:100%}
+header{position:fixed;z-index:1;left:max(2.6vw,20px,env(safe-area-inset-left));right:max(2.6vw,20px,env(safe-area-inset-right));top:max(3.7vh,20px,env(safe-area-inset-top));display:flex;align-items:center;justify-content:space-between;pointer-events:none}
+h1,aside{margin:0;display:flex;align-items:center;gap:13px;filter:drop-shadow(0px 3px 0px #09102d)}
+h1 svg{width:48px;height:44px}
+nav{display:flex;gap:14px;pointer-events:auto}
+button{width:48px;height:46px;background:#101b38ba;display:grid;place-items:center;border:0;box-shadow:inset 0 0 0 2px #92b1dc, inset 0 -6px 0 #24365b;cursor:pointer;color:#eef6ff;position:relative;padding:0 0 3px;clip-path:polygon(0 5px,5px 5px,5px 0,calc(100% - 5px) 0,calc(100% - 5px) 5px,100% 5px,100% calc(100% - 5px),calc(100% - 5px) calc(100% - 5px),calc(100% - 5px) 100%,5px 100%,5px calc(100% - 5px),0 calc(100% - 5px));-webkit-tap-highlight-color:transparent}
+button:hover,button:focus-visible{background:#364d77;box-shadow:inset 0 0 0 3px #d6eeff,inset 0 -6px 0 #293755}
+button:active{transform:translateY(2px)}
+svg{display:block;fill:currentColor;shape-rendering:crispEdges}
+button svg{width:24px;height:24px}
+[aria-pressed=false] .on,[aria-pressed=true] .off, [hidden]{display:none}
+aside{position:fixed;bottom:max(6.3vh,34px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);pointer-events:none;transition:opacity .8s;gap:12px}
+aside svg{width:18px;height:26px}
+aside.dismissed{opacity:0}
+.touch{display:none}
+@media(pointer:coarse){.mouse{display:none}.touch{display:block}}
+@media(max-width:390px){h1 svg{display:none}header{gap:6px}nav a{font-size:14px!important}}@media(max-width:600px){h1{gap:9px}h1 canvas{width:100px;height:auto}h1 svg{width:36px;height:34px}nav{gap:10px}button{width:42px;height:42px}}
+</style>
+</head>
+<body>
+<main aria-label="Rain over a mountain lake. Move the umbrella with your cursor, finger or arrow keys.">
+<canvas id="valley"></canvas>
+<canvas id="storm"></canvas>
+</main>
+<header>
+<h1 aria-label="Rainfall">
+<svg viewBox="0 0 24 22" aria-hidden="true">
+<path d="M1 8h2V6h3V4h2V2h2V1h6v2h2v3h3v2h2v6H1Z" fill="#bedafe"/>
+<path d="M1 9h2V7h4V4h2V3h2V2h4v2h2v3h3v2h1v3H1Z" fill="#f5faff"/>
+<path fill="#75c7ff" d="M5 16h2v3H5v2H3v-2h2zm6 0h2v3h-2v3H9v-3h2zm6 0h2v3h-2v2h-2v-2h2z"/>
+</svg>
+<canvas id="brand"></canvas>
+</h1>
+<nav aria-label="Scene controls"><a href="../index.html#projects" style="font:bold 16px monospace;color:white;text-decoration:none;align-self:center;background:#101b38ca;padding:10px 8px">Portfolio</a>
+<button type="button" id="sound" aria-label="Turn on rain sound" title="Turn on rain sound" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path d="M1 8h5V6h2V4h3v16H8v-2H6v-2H1z"/>
+<path class="off" d="M14 7h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm2 2h2v2h-2zm0-8h2v2h-2zm-2 2h2v2h-2zm-4 4h2v2h-2zm-2 2h2v2h-2z" fill-rule="evenodd"/>
+<path class="on" d="M14 8h2v2h2v4h-2v2h-2v-2h2v-4h-2zm4-4h2v2h2v3h2v6h-2v3h-2v2h-2v-2h2v-3h2V9h-2V6h-2z"/>
+</svg>
+</button>
+<button type="button" id="screen" aria-label="Enter fullscreen" title="Enter fullscreen" aria-pressed="false">
+<svg viewBox="0 0 24 24" aria-hidden="true">
+<path class="off" d="M2 2h8v3H5v5H2zm12 0h8v8h-3V5h-5zM2 14h3v5h5v3H2zm17 0h3v8h-8v-3h5z"/>
+<path class="on" d="M7 2h3v8H2V7h5zm7 0h3v5h5v3h-8zM2 14h8v8H7v-5H2zm12 0h8v3h-5v5h-3z"/>
+</svg>
+</button>
+</nav>
+</header>
+<aside id="hint" aria-label="Move your cursor">
+<svg class="mouse" viewBox="0 0 9 13" aria-hidden="true"><path fill-rule="evenodd" d="M2 0h5v1h1v1h1v9H8v1H7v1H2v-1H1v-1H0V2h1V1h1zm0 1v1H1v8h1v1h1v1h3v-1h1v-1h1V2H7V1ZM4 3h1v3H4z"/></svg>
+<canvas id="instruction"></canvas>
+</aside>
+<script src="landscape.js"></script>
+<script src="rain.js"></script>
+</body></html>
