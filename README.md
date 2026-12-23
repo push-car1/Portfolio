@@ -1,3 +1,5 @@
+<img width="960" height="320" alt="after-rain" src="https://github.com/user-attachments/assets/3c095b50-f92e-4f33-ba55-e6941b0143d4" />
+
 # Pushkar Koppeti · Portfolio
 
 Extract the full folder and open index.html in your browser. The site runs offline without a build step. External project links and social profiles need an internet connection.
