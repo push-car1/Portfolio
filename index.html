@@ -31,6 +31,9 @@
   <canvas id="valley" aria-hidden="true"></canvas>
   <canvas id="storm" aria-hidden="true"></canvas>
   <div class="veil"></div>
+  <button id="launch" type="button" aria-haspopup="dialog" aria-label="Explore the moon in a lunar rover">
+    <span>Explore moon</span>
+  </button>
   <button id="pet" aria-label="Pet the cat" title="Pet the cat"></button>
   <header>
     <a class="brand" href="#home" aria-label="Pushkar Koppeti home"><svg><use href="#brandmark"/></svg>PK<span>.</span></a>
@@ -157,9 +160,47 @@
 </section>
 </main>
 <footer><span>© <span id="year"></span> Pushkar Koppeti</span><a href="#home">Back to top</a></footer>
+<dialog id="outpost" aria-label="Lunar Outpost">
+  <canvas id="lunar-view" aria-hidden="true"></canvas>
+  <div class="outpost-hud">
+    <div class="mission-bar">
+      <h2><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 1h7v2h4v3h2v3h2v6h-2v4h-3v2h-4v2H9v-2H6v-2H3v-4H1V9h2V6h2V3h3z"/><path fill="#a98c69" d="M6 6h4v4H6zm6 7h5v4h-5zM5 14h2v2H5zm12-7h2v2h-2z"/></svg>Lunar Outpost</h2>
+      <div class="tally"><span id="lights" aria-hidden="true"></span><span id="score" role="status">0 / 5 stations</span></div>
+      <button type="button" id="leave-moon" class="space-btn">Back to lake</button>
+    </div>
+    <div id="bases" aria-label="Drive to a station" role="group"></div>
+    <div class="drive-bar">
+      <span class="keys"><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> Drive</span>
+      <button type="button" id="inspect" class="space-btn" hidden></button>
+      <span id="guide">Drive to a beacon or select a station</span>
+      <span class="keys"><kbd>E</kbd> Read project</span>
+    </div>
+  </div>
+  <button id="skip-flight" class="space-btn" type="button">Skip flight</button>
+  <div id="flight-line" role="status"></div>
+</dialog>
+<dialog id="field-notes" aria-labelledby="report-name">
+  <div class="report-bar">
+    <span id="report-kicker"></span>
+    <button id="close-report" aria-label="Close project brief" type="button">×</button>
+  </div>
+  <div class="report-main">
+    <div class="report-intro">
+      <canvas width="92" height="62" id="report-icon" aria-hidden="true"></canvas>
+      <h2 id="report-name"></h2>
+    </div>
+    <div id="report-details"></div>
+    <div class="report-links">
+      <a id="report-ref" href="#resume" rel="noopener">View résumé</a>
+      <button type="button" class="space-btn" id="drive-again">Resume drive</button>
+    </div>
+  </div>
+</dialog>
 <script src="landscape.js"></script>
 <script src="dock.js"></script>
 <script src="rain.js"></script>
 <script src="portfolio.js"></script>
+<script src="moonscape.js"></script>
+<script src="outpost.js"></script>
 </body>
 </html>

@@ -191,3 +191,99 @@ footer a{font:1rem Mist}
 @media(prefers-reduced-motion:no-preference){.parchment[open] .unfold{animation:unroll-paper .72s cubic-bezier(.3,.06,.25,1)}}
 @media(min-width:941px) and (max-width:1200px){nav{font-size:1rem;gap:1.65vw}}
 @media(max-width:540px){.resume-top{gap:10px}.resume-top .button{font-size:.9rem;min-height:46px;padding-inline:11px;gap:7px}.ink{font-size:1rem}.parchment::before,.parchment::after{height:19px}}
+
+/* The transparent launch target sits on the crescent drawn by landscape.js. */
+#launch{position:absolute;left:61.1%;top:22%;width:clamp(60px,11svh,150px);aspect-ratio:1;z-index:2;transform:translate(-50%,-50%);border-radius:50%}
+#launch:before{content:"";position:absolute;inset:0;border:1px dashed #ffe7a781;border-radius:50%;animation:moon-orbit 42s linear infinite}
+#launch:after{content:"";position:absolute;top:11%;right:11%;width:6px;height:6px;background:#ffe8a8;box-shadow:0 0 10px #ffd45d;transform:rotate(45deg)}
+#launch span{position:absolute;top:calc(100% + 8px);left:50%;transform:translateX(-50%);font:0.9rem/1.4 Mist;white-space:nowrap;text-shadow:1px 2px 2px #09132f;background:#0b15379e;color:#ffedbd;padding:4px 8px;clip-path:var(--cut)}
+#launch:hover:before,#launch:focus-visible:before{border:2px dashed var(--gold);box-shadow:0 0 24px #ffda8555}
+#launch:hover span,#launch:focus-visible span{background:#152454;color:white}
+@keyframes moon-orbit{to{transform:rotate(360deg)}}
+@media(max-width:759px){
+  #launch{left:86.5%;top:13.5%;width:clamp(48px,6.6svh,76px)}
+  #launch span{left:auto;right:calc(100% + 5px);transform:translateY(-50%);top:50%;font-size:.8rem}
+}
+#outpost,#field-notes{padding:0;border:0;color:var(--paper);margin:auto}
+#outpost{width:100%;max-width:none;height:100%;max-height:none;background:#040820;overflow:hidden;isolation:isolate;touch-action:none;user-select:none}
+#outpost::backdrop{background:transparent}
+#outpost [hidden]{display:none}
+#lunar-view,.outpost-hud,#bases{position:absolute;inset:0;width:100%;height:100%}
+#lunar-view{cursor:crosshair}
+.outpost-hud,#bases{pointer-events:none}
+.outpost-hud button{pointer-events:auto}
+#outpost.flying .outpost-hud,#outpost:not(.flying) #skip-flight,#outpost:not(.flying) #flight-line{display:none}
+#outpost.flying #lunar-view{cursor:default}
+#skip-flight{position:absolute;top:24px;right:24px}
+#flight-line{position:absolute;bottom:10%;width:100%;text-align:center;font:clamp(1rem,2vw,1.4rem) Mist;color:#ffde9f;text-shadow:2px 2px #07091f}
+.mission-bar,.drive-bar,.tally,.keys,.space-btn,.report-bar,.report-links,.report-intro{display:flex;align-items:center}
+.mission-bar,.drive-bar{position:absolute;left:0;right:0;justify-content:space-between;gap:16px;padding:0 max(3vw,20px)}
+.mission-bar{top:max(20px,env(safe-area-inset-top));z-index:2}
+.mission-bar h2{font-size:clamp(1.1rem,2vw,1.75rem);margin:0}
+.tally{gap:16px;color:#e5ecff;font:1rem Mist;text-shadow:0 2px #081127}
+#lights{display:flex;gap:10px}
+#lights i{display:block;width:12px;height:12px;transform:rotate(45deg);box-shadow:inset 0 0 0 2px var(--beam);background:#101530}
+#lights i.lit{background:var(--beam);box-shadow:0 0 10px var(--beam)}
+.space-btn{border:2px solid #8099c9;clip-path:var(--cut);background:#101935;min-height:44px;font:1rem/1.25 Mist;justify-content:center;padding:9px 16px 12px;box-shadow:inset 0 -4px #2d3d6c;color:#f3f6ff}
+.space-btn:hover,.space-btn:focus-visible{border-color:var(--gold);color:var(--gold);background:#293962}
+.drive-bar{bottom:0;background:linear-gradient(transparent,#071027cf 24%,#060b1dfc);min-height:clamp(70px,10vh,98px);padding-top:12px;padding-bottom:env(safe-area-inset-bottom);font:1rem/1.4 Mist}
+.keys{gap:6px;color:#cbd9f6}
+kbd{font:inherit;font-size:.88rem;display:inline-block;padding:4px 6px;border:1px solid #627096;border-bottom-width:3px;background:#19274b;color:#fff}
+kbd:last-of-type{margin-right:4px}
+#guide{text-align:center;color:var(--gold)}
+#inspect{background:#ffdb90;border-color:#ffecbd;color:#16162d;box-shadow:inset 0 -4px #d99551}
+#inspect:focus-visible{background:#fff3dc}
+.base-target{position:absolute;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;transform:translate(-50%,-100%);min-width:44px;min-height:44px;color:#fff;white-space:nowrap;padding-bottom:2px}
+.base-title{display:flex;align-items:center;gap:8px;background:#080f29ee;color:#fff;padding:6px 10px 7px;border:1px solid var(--beam);box-shadow:0 3px #0a0f26;font:clamp(.875rem,1.12vw,1.125rem)/1.25 Mist;position:absolute;bottom:calc(100% + 3px)}
+.base-target.crossing:not(:hover,:focus-visible) .base-title{opacity:.24}
+.base-title:before{content:"";width:8px;height:8px;display:block;background:var(--beam);transform:rotate(45deg)}
+.base-target.seen .base-title:before{content:"✓";width:auto;height:auto;background:none;transform:none;color:var(--beam);font:bold 1rem/1 system-ui}
+.base-target:is(:hover,:focus-visible,.current) .base-title{background:var(--beam);color:#0c112a}
+.base-target:is(:hover,:focus-visible,.current) .base-title:before{color:#101733}
+.base-target:not(.seen):is(:hover,:focus-visible,.current) .base-title:before{background:#0c112a}
+#field-notes{background:#0e1731;border:2px solid #50628c;border-top:4px solid var(--beam);width:min(660px,94vw);max-height:90vh;max-height:90dvh;overflow:auto;overscroll-behavior:contain;box-shadow:0 16px 50px #0008;color-scheme:dark}
+#field-notes::backdrop{background:#05091aca}
+.report-bar{position:sticky;top:0;z-index:1;justify-content:space-between;min-height:54px;padding:4px 14px 4px 28px;color:var(--beam);background:#121f3f;border-bottom:1px solid #39456a;font:1rem Mist}
+#close-report{font:1.8rem/1 system-ui;width:44px;height:44px}
+.report-main{padding:24px clamp(18px,4vw,36px) 30px}
+.report-intro{gap:22px;margin-bottom:16px}
+#report-icon{width:clamp(88px,18vw,135px);height:auto;flex-shrink:0}
+#report-name{font-size:clamp(1.2rem,3vw,1.9rem);margin:0;min-width:0;overflow-wrap:anywhere}
+#report-details{font:1rem/1.6 system-ui,sans-serif;color:#d7e2f8}
+#report-details h3{font:1.075rem/1.5 Mist;color:var(--beam);margin:20px 0 4px}
+#report-details .project-tools{font: .9rem/1.6 var(--mono);margin-top:20px;padding:12px 0;border-block:1px dashed #425479;color:#b9caf0}
+.report-links{margin-top:22px;justify-content:space-between;gap:16px;flex-wrap:wrap}
+.report-links a{font:1rem/1.5 Mist;color:var(--gold);text-decoration:underline;text-underline-offset:5px}
+@media(max-width:850px),(pointer:coarse){
+  .drive-bar{justify-content:center}
+  .keys{display:none}
+}
+@media(max-width:759px){
+  .mission-bar{padding:0 4vw;top:max(12px,env(safe-area-inset-top));gap:6px}
+  .mission-bar h2{font-size:clamp(.95rem,4.1vw,1.25rem)}
+  .mission-bar .space-btn{padding:8px 10px 10px;font-size:.88rem}
+  .tally{position:absolute;left:4vw;top:50px;font-size:.84rem;gap:10px}
+  #lights{gap:7px}
+  #lights i{width:9px;height:9px}
+  .base-title{font-size:.83rem;gap:5px;padding:5px 6px}
+  .drive-bar{font-size:.92rem;min-height:64px;padding-top:8px}
+  .report-bar{padding-left:18px}
+  .report-intro{gap:10px}
+}
+@media(max-height:525px){
+  .mission-bar{top:6px}
+  .mission-bar h2{font-size:1rem}
+  .tally{position:static;font-size:.82rem}
+  #lights,.keys{display:none}
+  .drive-bar{min-height:46px;justify-content:center;font-size:.875rem;padding:2px}
+  #outpost .space-btn{min-height:36px;font-size:.85rem;padding:6px 10px 8px}
+  .base-title{font-size:.8rem;padding:3px 6px}
+}
+
+@media(max-width:480px) and (max-height:525px){
+  .tally{position:absolute;top:40px}
+}
+@media(max-width:365px){
+  #launch span{font-size:.72rem;width:62px;white-space:normal;line-height:1.2;padding-inline:3px}
+  .report-intro{align-items:flex-start;flex-direction:column}
+}
