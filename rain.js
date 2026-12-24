@@ -143,7 +143,9 @@ function draw(now){
   ctx.globalAlpha=1;
   dock(ctx,t);
   ctx.fillStyle='#b3dcff';
+  canvas.writeRain?.(now);
   for(const d of drops){
+    if(d.letter)continue;
     const prev=d.y;
     d.y+=d.v*dt;d.x-=d.v*dt*d.wind;
     const dx=d.x-px;

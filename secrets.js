@@ -99,7 +99,7 @@ function capture(w,h,glyphs){
     }
   }
   function paint(el){
-    if(el===panel||el.matches('dialog:not([open]),script,style,template,.defs,iframe'))return;
+    if(el===panel||el.matches('[data-brush],dialog:not([open]),script,style,template,.defs,iframe'))return;
     const s=getComputedStyle(el);
     if(s.display==='none'||s.visibility==='hidden'||+s.opacity===0)return;
     const r=el.getBoundingClientRect();
@@ -482,7 +482,7 @@ function cancelCatch(){
 if(rain){
   const lake=rain.parentElement;
   lake.addEventListener('pointerdown',e=>{
-    if(mode||e.button!==0||!e.isPrimary||e.target.closest('a,button,header,h1,.hello,summary'))return;
+    if(mode||rain.painting||e.button!==0||!e.isPrimary||e.target.closest('a,button,header,h1,.hello,summary'))return;
     cancelCatch();
     const box=rain.getBoundingClientRect();
     const x=e.clientX-box.left,y=e.clientY-box.top;
