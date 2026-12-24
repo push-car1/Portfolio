@@ -4,6 +4,7 @@ const panel=document.createElement('dialog');
 panel.id='after-dark';
 panel.innerHTML=`
 <canvas class="shards" aria-hidden="true"></canvas>
+<button class="exit-cosmos" type="button" hidden>Back to rain</button>
 <div class="rebuild">
   <span>Move to scatter · Hold to pull</span>
   <button type="button">Reassemble</button>
@@ -36,6 +37,9 @@ const clamp=(x,a=0,b=1)=>Math.max(a,Math.min(b,x));
 const smooth=x=>(x=clamp(x),x*x*(3-2*x));
 const mouse={x:0,y:0,active:false,hold:false};
 const outpost=document.getElementById('outpost');
+const rain=document.getElementById('storm'),moon=document.getElementById('launch');
+const exitSpace=pick('.exit-cosmos');
+let cosmos=null,aim=null;
 let mode='',frame=0,oldScroll='',lastTarget=null,reversing=false,closeTime=0;
 let start=0,end=0,previous=0,world=null,coffee=false;
 const makeCanvas=(w,h)=>{
@@ -44,7 +48,7 @@ const makeCanvas=(w,h)=>{
 
 // Paint the visible page into a private canvas. Read only our own artwork,
 // text ranges, icons and layout. No screenshots, permissions or network calls.
-function capture(w,h){
+function capture(w,h,glyphs){
   const scale=Math.min(1,Math.sqrt(2100000/(w*h)));
   const surface=makeCanvas(Math.ceil(w*scale),Math.ceil(h*scale)),c=surface.getContext('2d');
   c.scale(scale,scale);c.imageSmoothingEnabled=false;
@@ -61,6 +65,15 @@ function capture(w,h){
     c.font=[s.fontStyle,s.fontWeight,s.fontSize,s.fontFamily].join(' ');
     if('letterSpacing' in c)c.letterSpacing=s.letterSpacing==='normal'?'0px':s.letterSpacing;
     c.textBaseline='middle';
+    if(glyphs&&glyphs.length<750){
+      for(const letter of text.matchAll(/\S/gu)){
+        range.setStart(node,letter.index);range.setEnd(node,letter.index+letter[0].length);
+        const r=range.getBoundingClientRect();
+        if(visible(r))glyphs.push({text:letter[0],x:r.x+r.width/2,y:r.y+r.height/2,width:r.width,
+          color:s.color,font:c.font,seed:Math.random()})
+      }
+      return
+    }
     // Each word uses its actual line position, including responsive wrapping.
     for(const word of text.matchAll(/\S+/gu)){
       range.setStart(node,word.index);range.setEnd(node,word.index+word[0].length);
@@ -134,8 +147,9 @@ function capture(w,h){
 
 // A tile starts with its original texture. As the wave passes, it shrinks
 // into a single colored pixel, then unfolds back at its own coordinates.
-function scatter(viewWidth,viewHeight,origin){
-  const source=capture(viewWidth,viewHeight);
+function scatter(viewWidth,viewHeight,origin,gravity=false){
+  const glyphs=gravity?[]:null;
+  const source=capture(viewWidth,viewHeight,glyphs);
   const w=source.width,h=source.height;
   const sx=w/viewWidth,sy=h/viewHeight;
   const texture=new Uint32Array(source.getContext('2d').getImageData(0,0,w,h).data.buffer);
@@ -168,7 +182,15 @@ function scatter(viewWidth,viewHeight,origin){
   const frame=c.createImageData(w,h);
   const buffer=new Uint32Array(frame.data.buffer);
   const blank=new Uint32Array(new Uint8ClampedArray([3,6,23,255]).buffer)[0];
-  return {w,h,texture,sx,sy,size,c,bits,radius,frame,buffer,blank}
+  const streaks=[];
+  if(gravity&&rain&&!outpost?.open){
+    const box=rain.getBoundingClientRect();
+    for(const d of drops){
+      const x=d.x+box.left,y=d.y+box.top;
+      if(y>0&&y<viewHeight&&x>0&&x<viewWidth)streaks.push({x:x*sx,y:y*sy,len:d.len,alpha:d.alpha})
+    }
+  }
+  return {w,h,texture,sx,sy,size,c,bits,radius,frame,buffer,blank,glyphs,streaks}
 }
 const mirror=(v,span)=>span-Math.abs(Math.abs(v%(span*2))-span);
 function drawBits(elapsed,dt,back){
@@ -277,7 +299,19 @@ function crash(now){
 function tick(now){
   if(!mode)return;
   const dt=clamp((now-previous)/1000,0,.04);previous=now;
+  const elapsed=Math.max(0,(now-start)/1000);
   if(mode==='crash')crash(now);
+  else if(mode==='drop'){
+    const back=reversing?(now-closeTime)/760:0;
+    if(back>=1)return finish();
+    cosmos.lagoon(elapsed,dt,back)
+  }else if(mode==='eye'){
+    if(elapsed>7.53)return finish();
+    cosmos.eye(elapsed,dt)
+  }else if(mode==='gravity'){
+    if(elapsed>6.91)return finish();
+    cosmos.gravity(world,elapsed,dt)
+  }
   else{
     const back=reversing?(now-closeTime)/890:0;
     if(back>=1)return finish();
@@ -289,7 +323,11 @@ function finish(){
   if(!mode)return;
   mode='';cancelAnimationFrame(frame);world=null;down=null;
   mouse.active=false;mouse.hold=false;
+  cosmos=null;
+  if(rain)rain.rainFrozen=false;
   if(panel.open)panel.close();
+  panel.classList.remove('windowed','void');
+  exitSpace.hidden=true;
   if(outpost)outpost.removeAttribute('data-paused');
   document.documentElement.style.overflow=oldScroll;
   sheet.width=sheet.height=1;
@@ -297,28 +335,42 @@ function finish(){
   lastTarget=null
 }
 function assemble(){
-  if(reduce.matches||mode!=='pixels'||reversing)return finish();
+  if(reduce.matches||!['drop','pixels'].includes(mode)||reversing)return finish();
   reversing=true;closeTime=performance.now();mouse.active=false;mouse.hold=false;
-  bar.hidden=true;
+  bar.hidden=exitSpace.hidden=true;
 }
 function begin(which,point){
   if(mode||document.getElementById('gameview')?.open)return;
   const w=document.documentElement.clientWidth,h=innerHeight;
   if(!w||!h)return;
-  const isPixels=which==='pixels';
+  cancelCatch();clearMoon();
+  const pixels=which==='pixels',crashed=which==='crash',gravity=which==='gravity';
+  const windowed=which==='eye'||which==='drop';
+  point=point||{x:w/2,y:h/2};
   lastTarget=document.activeElement;
-  if(isPixels)world=scatter(w,h,point||{x:w/2,y:h/2});
+  if(pixels||gravity)world=scatter(w,h,point,gravity);
+  if(windowed){sheet.width=w;sheet.height=h}
+  if(windowed||gravity){
+    cosmos=new RainCosmos(sheet,w,h,point,reduce.matches);
+    if(gravity)cosmos.aim=point
+  }
   oldScroll=document.documentElement.style.overflow;
   document.documentElement.style.overflow='hidden';
   if(outpost?.open)outpost.setAttribute('data-paused','');
+  if(rain)rain.rainFrozen=true;
   mode=which;reversing=false;coffee=false;lastStage=lastCat=-1;
-  bar.hidden=sheet.hidden=!isPixels;fault.hidden=isPixels;
-  panel.setAttribute('aria-label',isPixels?'Scattered pixels. Press Escape to reassemble.':'PushkarOS prank. Press Escape to exit.');
+  bar.hidden=!pixels;sheet.hidden=crashed;fault.hidden=!crashed;
+  exitSpace.hidden=!cosmos;exitSpace.textContent=which==='drop'?'Back to rain':'Skip';
+  panel.classList.toggle('windowed',windowed);panel.classList.toggle('void',gravity);
+  const title={pixels:'Scattered pixels',crash:'PushkarOS prank',eye:'The forbidden moon',
+    drop:'The islands inside the rain. Move to steer the plane.',gravity:'Black hole'};
+  panel.setAttribute('aria-label',title[which]+'. Press Escape to exit.');
   brew.textContent='Brew coffee';
   panel.showModal();panel.scrollTop=0;
-  (isPixels?restore:brew).focus({preventScroll:true});
+  (pixels?restore:crashed?brew:exitSpace).focus({preventScroll:true});
   start=previous=performance.now();end=start+12500;
-  if(!isPixels)crash(start);
+  if(crashed)crash(start);
+  if(gravity)cosmos.gravity(world,0,0);
   frame=requestAnimationFrame(tick)
 }
 brew.onclick=()=>{
@@ -328,15 +380,19 @@ brew.onclick=()=>{
   end=Math.min(end,now+1450);start=Math.min(start,now-(end-now)*1.7);
   crash(now)
 };
-pick('.quit').onclick=finish;restore.onclick=assemble;
+pick('.quit').onclick=finish;restore.onclick=exitSpace.onclick=assemble;
 panel.oncancel=e=>{e.preventDefault();assemble()};
 panel.onclose=()=>{if(!panel.open)finish()};
-window.addEventListener('resize',()=>{if(mode==='pixels')finish()});
+window.addEventListener('resize',()=>{
+  cancelCatch();clearMoon();
+  if(mode==='pixels'||cosmos)finish()
+});
 window.addEventListener('pagehide',finish);
 window.addEventListener('blur',()=>{mouse.active=false;mouse.hold=false});
 let down=null;
 function track(e){
   if(reversing||!e.isPrimary)return;
+  if(cosmos)cosmos.aim={x:e.clientX,y:e.clientY};
   mouse.x=e.clientX;mouse.y=e.clientY;mouse.active=true
 }
 sheet.onpointermove=track;
@@ -349,7 +405,7 @@ sheet.onpointerdown=e=>{
 sheet.onpointerup=e=>{
   if(!e.isPrimary)return;
   mouse.hold=false;if(e.pointerType==='touch')mouse.active=false;
-  if(down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7&&performance.now()-down.time<280)assemble();
+  if(mode==='pixels'&&down&&Math.hypot(e.clientX-down.x,e.clientY-down.y)<7&&performance.now()-down.time<280)assemble();
   down=null
 };
 sheet.onpointercancel=()=>{mouse.active=false;mouse.hold=false;down=null};
@@ -357,7 +413,8 @@ window.addEventListener('keydown',e=>{
   if(e.isComposing||e.ctrlKey||e.altKey||e.metaKey||e.target.isContentEditable||
      e.target.closest?.('input,textarea,select'))return;
   const key=e.key.toLowerCase();
-  const secret=e.shiftKey&&(key==='p'||key==='x');
+  const secret=e.shiftKey&&['p','x','b'].includes(key);
+  if(key==='escape'){cancelCatch();clearMoon()}
   if(mode){
     // Keep arrows, E and Escape away from the scene under the dialog.
     e.stopImmediatePropagation();
@@ -368,7 +425,7 @@ window.addEventListener('keydown',e=>{
   }
   if(!e.repeat&&secret){
     e.preventDefault();e.stopImmediatePropagation();
-    begin(key==='p'?'pixels':'crash')
+    begin({p:'pixels',x:'crash',b:'gravity'}[key],key==='b'?aim:null)
   }
 },true);
 
@@ -382,6 +439,92 @@ if(name){
     count=now-previousTap<520&&next===line?count+1:1;
     previousTap=now;line=next;
     if(count===3){count=0;begin(line,{x:e.clientX,y:e.clientY})}
+  })
+}
+
+// A single deliberate click still leaves for the Moon. Only the seventh
+// uninterrupted tap opens the eye. The keyboard launch has no delay.
+let hits=0,moonTimer=0,moonStart=0;
+function clearMoon(){
+  clearTimeout(moonTimer);
+  if(hits&&moon){moon.removeAttribute('data-count');moon.querySelector('span').textContent='Explore moon'}
+  hits=0
+}
+if(moon){
+  const launch=moon.onclick;
+  moon.onclick=e=>{
+    if(mode||outpost?.open)return;
+    if(!e||e.detail===0){clearMoon();launch();return}
+    const now=performance.now();
+    if(!hits||now-moonStart>2800){clearMoon();moonStart=now}
+    clearTimeout(moonTimer);
+    hits++;
+    moon.setAttribute('data-count',hits);
+    if(hits>1)moon.querySelector('span').textContent='◆'.repeat(hits)+'◇'.repeat(7-hits);
+    if(hits===7){
+      const box=moon.getBoundingClientRect();
+      begin('eye',{x:box.left+box.width/2,y:box.top+box.height/2,r:box.height*.39});
+      return
+    }
+    moonTimer=setTimeout(()=>{clearMoon();if(!mode&&!outpost.open)launch()},hits===1?360:480)
+  }
+  window.addEventListener('pointerdown',e=>{if(!moon.contains(e.target))clearMoon()},true)
+}
+
+// Freeze an actual drop at the instant it is caught. Above the umbrella the
+// cursor has cleared a dry patch, so search a little farther up the canopy.
+let catching=null;
+function cancelCatch(){
+  if(!catching)return;
+  clearTimeout(catching.timer);catching.badge.remove();catching=null;
+  rain.rainFrozen=false
+}
+if(rain){
+  const lake=rain.parentElement;
+  lake.addEventListener('pointerdown',e=>{
+    if(mode||e.button!==0||!e.isPrimary||e.target.closest('a,button,header,h1,.hello,summary'))return;
+    cancelCatch();
+    const box=rain.getBoundingClientRect();
+    const x=e.clientX-box.left,y=e.clientY-box.top;
+    const hit=e.pointerType==='touch'?57:37;
+    let nearest=null,best=Infinity;
+    for(const d of drops){
+      if(d.x<0||d.x>box.width||d.y<0||d.y>box.height||d.y+box.top<0||d.y+box.top>innerHeight)continue;
+      const dx=d.x-x,dy=d.y-y;
+      const edge=Math.max(0,dy-d.len,-dy);
+      const score=Math.hypot(dx,edge);
+      const above=Math.abs(x-px)<=rad&&Math.abs(dx)<hit&&dy<0&&dy>-rad-32;
+      if((score<=hit||above)&&score<best){best=score;nearest=d}
+    }
+    if(!nearest)return;
+    const point={x:nearest.x+box.left,y:nearest.y+box.top-nearest.len*.24};
+    const badge=document.createElement('div');badge.className='caught-drop';
+    badge.style.left=point.x+'px';badge.style.top=point.y+'px';
+    badge.setAttribute('aria-hidden','true');document.body.append(badge);
+    rain.rainFrozen=true;
+    catching={badge,id:e.pointerId,x:e.clientX,y:e.clientY,timer:setTimeout(()=>begin('drop',point),580)};
+  },true);
+  lake.addEventListener('contextmenu',e=>{if(catching)e.preventDefault()});
+  const release=e=>{if(catching?.id===e.pointerId)cancelCatch()};
+  window.addEventListener('pointerup',release,true);
+  window.addEventListener('pointercancel',release,true)
+}
+window.addEventListener('pointermove',e=>{
+  if(!e.isPrimary)return;
+  aim={x:e.clientX,y:e.clientY};
+  if(catching?.id===e.pointerId&&Math.hypot(e.clientX-catching.x,e.clientY-catching.y)>14)cancelCatch()
+},true);
+function cancelPending(){clearMoon();cancelCatch()}
+window.addEventListener('scroll',cancelPending,{passive:true});
+window.addEventListener('blur',cancelPending);
+window.addEventListener('pagehide',cancelPending);
+const hello=document.querySelector('#home .hello');
+if(hello){
+  let count=0,last=0;
+  hello.addEventListener('click',e=>{
+    const now=performance.now();
+    count=now-last<520?count+1:1;last=now;
+    if(count===3){count=0;begin('gravity',{x:e.clientX,y:e.clientY})}
   })
 }
 })();

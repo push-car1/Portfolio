@@ -127,6 +127,8 @@ function ring(x,y){
 }
 let last=0,lakeFrame=-1;
 function draw(now){
+  // Leave the last painted frame intact while a particle is being caught.
+  if(canvas.rainFrozen){requestAnimationFrame(draw);return}
   const t=now/1000,dt=clamp(t-last,0,.044);last=t;
   if(t-lakeFrame>1/24){lakeFrame=t;view.paint(t)}
   ctx.clearRect(0,0,w,h);
