@@ -35,6 +35,9 @@
   <button id="launch" type="button" aria-haspopup="dialog" aria-label="Explore the moon in a lunar rover">
     <span>Explore moon</span>
   </button>
+  <button id="reflection" aria-label="Dive through the moon’s reflection" aria-haspopup="dialog">
+    <canvas id="crescent" width="64" height="40" aria-hidden="true"></canvas>
+  </button>
   <button id="pet" aria-label="Pet the cat" title="Pet the cat"></button>
   <header>
     <a class="brand" href="#home" aria-label="Pushkar Koppeti home"><svg><use href="#brandmark"/></svg>PK<span>.</span></a>
@@ -182,7 +185,7 @@
   </div>
 </section>
 </main>
-<footer><span>© <span id="year"></span> Pushkar Koppeti</span><button type="button" class="journal-link">Journal</button><a href="#home">Back to top</a></footer>
+<footer><span>© <span id="year"></span> Pushkar Koppeti</span><button type="button" class="journal-link">Journal</button><button type="button" id="rewind" aria-keyshortcuts="R" title="Hold R to rewind">◀◀ Hold to rewind</button><a href="#home">Back to top</a></footer>
 <dialog id="journal" aria-label="After Rain · Field journal">
   <div class="reader">
     <div class="binding-bar">
@@ -235,12 +238,29 @@
     </div>
   </div>
 </dialog>
+<dialog id="abyss" aria-label="Below the lake. Scroll, swipe up, or use the arrow keys to descend. Escape to surface.">
+  <canvas id="deep-water" aria-hidden="true"></canvas>
+  <button id="surface" class="sea-key" aria-label="Return to the surface">
+    <svg aria-hidden="true" viewBox="0 0 20 20"><path d="M4 2h3v3H4zm9 0h3v3h-3zM7 5h2v2H7zm4 0h2v2h-2zM9 7h2v2H9zM7 9h2v2H7zm4 0h2v2h-2zM4 11h3v3H4zm9 0h3v3h-3zM1 17h4v-2h4v2h3v-2h4v2h3v2h-4v-2h-2v2H8v-2H6v2H1z"/></svg>
+  </button>
+  <div id="depth-line" role="meter" aria-label="Depth" aria-valuemin="0" aria-valuemax="10000" aria-valuenow="100">
+    <i></i><i></i><i></i><i></i><i></i>
+  </div>
+  <button id="deeper" aria-label="Descend" aria-keyshortcuts="ArrowDown PageDown">
+    <svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 4h4v3h3v3h4V7h3V4h4v4h-3v3h-3v3H9v-3H6V8H3zm0 8h4v3h3v3h4v-3h3v-3h4v4h-3v3h-3v3H9v-3H6v-3H3z"/></svg>
+  </button>
+  <button id="lunar-gate" aria-label="Pass through the moon and fall back to the lake" hidden></button>
+</dialog>
+<div id="counter" hidden aria-hidden="true"><span>◀◀ Rewind</span><progress max="6" value="0"></progress><output></output></div>
+<dialog id="origin" aria-label="Early HTML portfolio"></dialog>
 <script src="landscape.js"></script>
 <script src="dock.js"></script>
 <script src="rain.js"></script>
 <script src="portfolio.js"></script>
 <script src="moonscape.js"></script>
 <script src="outpost.js"></script>
+<script src="depths.js"></script>
+<script src="time.js"></script>
 <script src="journal.js"></script>
 <script src="ink.js"></script>
 <script src="cosmos.js"></script>

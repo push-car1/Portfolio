@@ -111,12 +111,23 @@ function ring(x,y){
   if(y>h||y<view.shore||!view.onLake(x,y))return;
   rings.push({x,y,life:0,r:random(7,22)*(y/h),duration:random(.34,.76)})
 }
+function drawRipple(x,y,radius,q){
+  ctx.globalAlpha=(1-q)*.59;
+  const rx=radius*Math.sqrt(q),ry=rx*.17;
+  if(q<.19)ctx.fillRect(x,y-q*24,2,3);
+  for(let s=-1;s<=1;s+=2){
+    ctx.fillRect(x-rx*.54,y+ry*s,rx*1.08,1);
+    ctx.fillRect(x+rx*s-1,y-1,2,2);
+    ctx.fillRect(x+(s>0?.54:-.91)*rx,y-ry*.61,.38*rx,1);
+    ctx.fillRect(x+(s>0?.54:-.91)*rx,y+ry*.61,.38*rx,1)
+  }
+}
 let last=0,lakeFrame=-1;
 function draw(now){
   // Leave the last painted frame intact while a particle is being caught.
   if(canvas.rainFrozen){if(!reduced.matches&&visible)raf=requestAnimationFrame(draw);return}
   const t=now/1000,dt=clamp(t-last,0,.044);last=t;
-  if(t-lakeFrame>1/24){lakeFrame=t;view.paint(t)}
+  if(t-lakeFrame>1/24){lakeFrame=t;view.paint(t);canvas.reflection?.(t)}
   ctx.clearRect(0,0,w,h);
   const ease=1-Math.exp(-dt*(started?23:9));
   angle+=(clamp((tx-px)*.0017,-.155,.155)-angle)*(1-Math.exp(-dt*11));
@@ -130,15 +141,7 @@ function draw(now){
     const q=r.life/r.duration;
     if(q>=1){rings.splice(i,1);continue}
     if(Math.abs(r.x-px)<gap&&r.y>base)continue;
-    ctx.globalAlpha=(1-q)*.59;
-    const rx=r.r*Math.sqrt(q),ry=rx*.17;
-    if(q<.19)ctx.fillRect(r.x,r.y-q*24,2,3);
-    for(let s=-1;s<=1;s+=2){
-      ctx.fillRect(r.x-rx*.54,r.y+ry*s,rx*1.08,1);
-      ctx.fillRect(r.x+rx*s-1,r.y-1,2,2);
-      ctx.fillRect(r.x+(s>0?.54:-.91)*rx,r.y-ry*.61,.38*rx,1);
-      ctx.fillRect(r.x+(s>0?.54:-.91)*rx,r.y+ry*.61,.38*rx,1)
-    }
+    drawRipple(r.x,r.y,r.r,q)
   }
   ctx.globalAlpha=1;
   dock(ctx,t);
@@ -182,6 +185,7 @@ function draw(now){
   ctx.save();ctx.translate(px,base);ctx.rotate(angle);ctx.scale(scale,scale);
   ctx.drawImage(umbrella,-46,-35);ctx.restore();
   paintCat(ctx,cx,cy-unit*4,unit,t,loveUntil-t);
+  canvas.remember?.(t,base);
   if(!reduced.matches && visible) raf=requestAnimationFrame(draw)
 }
 let visible=true,raf=requestAnimationFrame(draw);

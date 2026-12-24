@@ -343,7 +343,7 @@ function assemble(){
   bar.hidden=exitSpace.hidden=true;
 }
 function begin(which,point){
-  if(mode||reader?.open||document.getElementById('gameview')?.open)return;
+  if(mode||rain?.inHistory||reader?.open||document.getElementById('gameview')?.open)return;
   const w=document.documentElement.clientWidth,h=innerHeight;
   if(!w||!h)return;
   cancelCatch();clearMoon();
@@ -477,6 +477,7 @@ if(moon){
 // Freeze an actual drop at the instant it is caught. Above the umbrella the
 // cursor has cleared a dry patch, so search a little farther up the canopy.
 let catching=null;
+if(rain)rain.clearSecrets=()=>{clearMoon();cancelCatch()};
 function cancelCatch(){
   if(!catching)return;
   clearTimeout(catching.timer);catching.badge.remove();catching=null;

@@ -230,7 +230,7 @@ function foldIn(snapshot){
   setTimeout(()=>node.remove(),940)
 }
 function openJournal(){
-  if(book.open||document.querySelector('dialog[open]'))return;
+  if(canvas.inHistory||book.open||document.querySelector('dialog[open]'))return;
   let snapshot;
   if(!reduce.matches&&book.snapshot){
     try{snapshot=book.snapshot(document.documentElement.clientWidth,innerHeight)}catch{}

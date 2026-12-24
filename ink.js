@@ -88,6 +88,7 @@ function activity(){
   if(phrase)phrase.release=Math.min(phrase.release,now)
 }
 function dismiss(){clearWord();activity()}
+canvas.clearWriting=dismiss;
 for(const event of ['pointermove','pointerdown','pointerup','keydown','wheel'])window.addEventListener(event,activity,{capture:true,passive:true});
 for(const event of ['scroll','resize','pagehide','blur','focus'])window.addEventListener(event,dismiss,{passive:true});
 document.addEventListener('visibilitychange',dismiss);
@@ -246,7 +247,7 @@ function disable(){
 }
 function toggle(){
   if(canvas.painting){disable();return}
-  if(document.getElementById('after-dark')?.open)return;
+  if(canvas.inHistory||document.getElementById('after-dark')?.open)return;
   canvas.painting=true;
   root.classList.add('restoring-color');
   changeSurface();
@@ -289,7 +290,7 @@ if(brand){
 window.addEventListener('keydown',e=>{
   if(e.isComposing||e.repeat||e.ctrlKey||e.metaKey||e.altKey||e.target.isContentEditable||
      e.target.closest?.('input,textarea,select'))return;
-  if(document.getElementById('after-dark')?.open)return;
+  if(canvas.inHistory||document.getElementById('after-dark')?.open)return;
   if((e.shiftKey&&e.key.toLowerCase()==='c')||(canvas.painting&&e.key==='Escape')){
     e.preventDefault();e.stopImmediatePropagation();toggle()
   }
