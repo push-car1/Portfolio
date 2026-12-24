@@ -145,6 +145,9 @@ function capture(w,h,glyphs){
   return surface
 }
 
+const reader=document.getElementById('journal');
+if(reader)reader.snapshot=capture;
+
 // A tile starts with its original texture. As the wave passes, it shrinks
 // into a single colored pixel, then unfolds back at its own coordinates.
 function scatter(viewWidth,viewHeight,origin,gravity=false){
@@ -340,7 +343,7 @@ function assemble(){
   bar.hidden=exitSpace.hidden=true;
 }
 function begin(which,point){
-  if(mode||document.getElementById('gameview')?.open)return;
+  if(mode||reader?.open||document.getElementById('gameview')?.open)return;
   const w=document.documentElement.clientWidth,h=innerHeight;
   if(!w||!h)return;
   cancelCatch();clearMoon();

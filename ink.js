@@ -165,7 +165,7 @@ layer.className='ink-veil';spark.className='ink-trail';exit.className='ink-resto
 layer.setAttribute('aria-hidden','true');spark.setAttribute('aria-hidden','true');
 exit.type='button';exit.textContent='Restore color';exit.title='Restore color (Shift + C or Escape)';
 const root=document.documentElement;
-const screens=['outpost','field-notes','after-dark','gameview'].map(id=>document.getElementById(id)).filter(Boolean);
+const screens=['outpost','field-notes','after-dark','gameview','journal'].map(id=>document.getElementById(id)).filter(Boolean);
 let host=null,maps=new Map(),mask=null,trail=null,lastSpark=0,observer=null;
 const unitScale=3;
 function makeMask(){
@@ -222,7 +222,7 @@ function sizeMask(){
 function changeSurface(){
   if(!canvas.painting)return;
   const open=screens.filter(el=>el.open).pop();
-  const next=open&&['gameview','after-dark'].includes(open.id)?null:open||document.body;
+  const next=open&&['gameview','after-dark','journal'].includes(open.id)?null:open||document.body;
   if(next===host)return;
   if(host)host.removeEventListener('scroll',place);
   layer.remove();exit.remove();spark.remove();

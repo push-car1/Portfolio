@@ -1,7 +1,12 @@
 'use strict';
 // The scenery is painted at a constant pixel scale. Render the lake from
 // horizontal samples of the finished shoreline, then layer the near bank on top.
+// Share the unlocked sky with the full-screen Rainfall scene when storage is available.
+try{
+  if(localStorage.getItem('after-rain.sky')==='sunrise')document.documentElement.classList.add('sunrise')
+}catch{}
 function landscape(canvas,width,height){
+  const dawn=document.documentElement?.classList?.contains('sunrise');
   let H=Math.round(Math.min(510,Math.max(320,height/2.08))),W=Math.round(width*H/height);
   const narrow=width<760, shore=Math.round(H*(narrow?.73:.647));
   let seed=298;
@@ -32,7 +37,7 @@ function landscape(canvas,width,height){
     box(x-r,y-r,2*r,2*r,g)
   }
   // Backlit rainclouds with stepped colour bands and wind-sheared lower edges.
-  const ramp=[[15,24,54],[21,35,72],[27,47,90],[34,60,107],[41,73,124],[51,89,145],[61,104,159],[77,125,178],[94,143,193],[118,163,207],[149,187,221]];
+  const ramp=dawn?[[58,48,100],[106,76,136],[162,96,147],[210,110,141],[243,139,126],[255,167,119],[255,194,129],[255,214,144],[255,226,169],[255,236,196],[255,245,209]]:[[15,24,54],[21,35,72],[27,47,90],[34,60,107],[41,73,124],[51,89,145],[61,104,159],[77,125,178],[94,143,193],[118,163,207],[149,187,221]];
   const clouds=sky.createImageData(W,shore);
   let idx=0;
   for(let y=0;y<shore;y++){
@@ -65,6 +70,18 @@ function landscape(canvas,width,height){
     box(x,y,1,1,'#cce9ff92')
     if(rand()<.14){box(x-1,y,3,1,'#f6e8bb');box(x,y-2,1,5,'#f6e8bb')}
   }
+  if(dawn){
+    const sunX=W*.753,sunY=H*.351,r=H*.055;
+    glow(sunX,sunY,r*4.6,'#fff595ed');
+    for(let y=-Math.floor(r);y<=r;y++){
+      const half=Math.round(Math.sqrt(r*r-y*y));
+      box(sunX-half,sunY+y,half*2,1,y>r*.6?'#ffe9a5':'#fff9d0')
+    }
+    for(let i=0;i<11;i++){
+      const x=W*(.43+.035*i),y=H*(.246+.05*Math.sin(i*2.13)+.007*i);
+      box(x-2,y,2,1,'#593756');box(x,y+1,2,1,'#593756');box(x+2,y,2,1,'#593756')
+    }
+  }
   function pine(x,y,h,c,lit,ratio=.21){
     const half=h*ratio;
     const thick=Math.max(1,Math.round(h*.033));
@@ -86,6 +103,10 @@ function landscape(canvas,width,height){
     }
   }
   function ridge(i,left,right,base,amp,top,bottom,trees){
+    if(dawn){
+      top=[[201,118,133],[151,87,123],[98,69,111],[72,50,88]][i];
+      bottom=[[255,186,141],[236,148,128],[188,109,132],[154,88,117]][i]
+    }
     let offset=100+i*9;
     const colors=Array.from({length:shore+1},(_,y)=>blend(top,bottom,(y/H-base+.1)*4));
     const grad=ctx.createLinearGradient(0,(base-.1)*H,0,(base+.15)*H);
@@ -115,7 +136,7 @@ function landscape(canvas,width,height){
     for(let x=0;x<W;x++){
       const a=Math.abs(x/W-.47)*2;
       let y=shore-1-(a*a*.07+.026*noise(x/66,10+i*33)-i*.008)*H
-      const col=['#254774','#1b355d','#11264a'][i];
+      const col=(dawn?['#653e60','#4f3457','#382542']:['#254774','#1b355d','#11264a'])[i];
       box(x,y,1,shore-y,col)
       if(rand()<.58)pine(x,y+2,(4+7*i)*(.25+rand())*(.32+a),col,null,.18)
     }
@@ -167,7 +188,11 @@ function landscape(canvas,width,height){
   for(let x=0;x<W;x+=Math.ceil(rand()*12))box(x,shore-1,rand()*9,1,'#5478a4');
   ctx=water;
   const deep=ctx.createLinearGradient(0,shore,0,H);
+  if(dawn){
+    deep.addColorStop(0,'#ff98654f');deep.addColorStop(.46,'#b0496664');deep.addColorStop(1,'#321d48db')
+  }else{
   deep.addColorStop(0,'#365c901f');deep.addColorStop(.24,'#2344748f');deep.addColorStop(.64,'#122c56bb');deep.addColorStop(1,'#081635ed');
+  }
   box(0,shore,W,H-shore,deep);
   for(let i=0;i<W*2;i++){
     const x=rand()*W,y=shore+Math.pow(rand(),1.4)*(H-shore);
@@ -226,6 +251,13 @@ function landscape(canvas,width,height){
       const d=3+(j*23)%57, alpha=.48*(1-d/63)*(.58+.42*Math.cos(t*2+j));
       scene.fillStyle='rgba(255,161,76,'+alpha+')'
       scene.fillRect(Math.round(houseX+Math.cos(j*4)*18+Math.sin(t*2+j)*3),shore+d,1+(j%6),1)
+    }
+    if(dawn){
+      for(let j=0;j<92;j++){
+        const y=(H-shore)*j/92;
+        scene.fillStyle='rgba(255,216,134,'+(.26+.24*Math.sin(t*2+j*23))+')';
+        scene.fillRect(Math.round(W*.753+Math.cos(j*33+t*.54)*(14+y*.18)),shore+Math.round(y),3+j%9,1)
+      }
     }
     scene.drawImage(bank.canvas,0,0)
   }
