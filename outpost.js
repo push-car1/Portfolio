@@ -267,6 +267,11 @@ function land(){
 }
 function tick(now){
   if(!root.open)return;
+  // Pause the mission clock while a secret is open, including mid-flight.
+  if(root.hasAttribute('data-paused')){
+    start+=now-prev;prev=now;held.clear();drag=null;
+    frame=requestAnimationFrame(tick);return;
+  }
   const time=(now-start)/1000,dt=limit((now-prev)/1000,0,.05);prev=now;
   if(phase==='flight'){
     if(time<.55){
