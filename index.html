@@ -84,31 +84,73 @@
 <section class="section" id="projects">
   <h2><svg><use href="#folder"/></svg>Selected projects</h2>
   <div class="cards">
-    <article>
-      <canvas id="space" width="204" height="118" aria-hidden="true"></canvas>
-      <div class="copy">
+    <article data-lab="space">
+      <div class="project-face">
+        <button type="button" class="play-cover" data-demo="space" aria-label="Try the Life Support ENV demo" aria-haspopup="dialog">
+          <canvas id="space" width="204" height="118" aria-hidden="true"></canvas>
+          <span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v4h-3v2H7v2H5v1H3z"/></svg>Try demo</span>
+        </button>
+        <div class="copy">
         <h3>Life Support ENV</h3>
         <p>What happens when a lunar habitat starts losing power? Team BigByte built a simulation where an AI agent has to keep five connected systems running.</p>
-        <small>Python · OpenEnv · PyTorch</small>
+        <button class="plan-key" aria-expanded="false" aria-controls="bp-space"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1 2h18v16H1zm2 2v12h14V4zm2 2h6v3h4v5h-2v-3H9V8H7v6H5z"/></svg>Blueprint</button><small>Python · OpenEnv · PyTorch</small>
         <a href="https://huggingface.co/spaces/tsrinath/Scaler-Round-2/blob/main/README.md" target="_blank" rel="noopener">Explore the simulation</a>
       </div>
-    </article>
-    <article>
-      <canvas id="hydro" width="204" height="118" aria-hidden="true"></canvas>
-      <div class="copy">
-        <h3>Hydro Alert</h3>
-        <p>Our campus water monitoring project uses image analysis to read chemical test strips and flag changes in water quality at individual taps.</p>
-        <small>TypeScript · Computer vision</small>
-        <a href="https://github.com/push-car1/Hydro-Alert" target="_blank" rel="noopener"><svg><use href="#github"/></svg>View on GitHub</a>
+      </div>
+      <div class="project-back" id="bp-space" inert aria-label="Life Support ENV engineering blueprint">
+        <div class="plan-head"><b>Life Support ENV</b><button type="button" class="turn-back">Back</button></div>
+        <div class="flow" aria-label="Data flow">
+          <span>Air, water, food & power</span><span>PPO policy</span><span>System settings</span><span>Habitat simulator</span>
+        </div>
+        <div class="stack">Python · OpenEnv · PyTorch</div>
+        <dl><dt>My part</dt><dd>I led Team BigByte. We trained an agent to balance five linked systems.</dd><dt>Challenge</dt><dd>Recycling water uses power that the oxygen supply also needs.</dd><dt>Next idea</dt><dd>Try a longer outage and compare how quickly each policy recovers.</dd></dl>
+        <button class="lab-btn" data-demo="space" aria-haspopup="dialog">Try demo</button>
       </div>
     </article>
-    <article>
-      <canvas id="industrial" width="204" height="118" aria-hidden="true"></canvas>
-      <div class="copy">
+    <article data-lab="hydro">
+      <div class="project-face">
+        <button type="button" class="play-cover" data-demo="hydro" aria-label="Try the Hydro Alert demo" aria-haspopup="dialog">
+          <canvas id="hydro" width="204" height="118" aria-hidden="true"></canvas>
+          <span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v4h-3v2H7v2H5v1H3z"/></svg>Try demo</span>
+        </button>
+        <div class="copy">
+        <h3>Hydro Alert</h3>
+        <p>Our campus water monitoring project uses image analysis to read chemical test strips and flag changes in water quality at individual taps.</p>
+        <button class="plan-key" aria-expanded="false" aria-controls="bp-hydro"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1 2h18v16H1zm2 2v12h14V4zm2 2h6v3h4v5h-2v-3H9V8H7v6H5z"/></svg>Blueprint</button><small>TypeScript · Computer vision</small>
+        <a href="https://github.com/push-car1/Hydro-Alert" target="_blank" rel="noopener"><svg><use href="#github"/></svg>View on GitHub</a>
+      </div>
+      </div>
+      <div class="project-back" id="bp-hydro" inert aria-label="Hydro Alert engineering blueprint">
+        <div class="plan-head"><b>Hydro Alert</b><button type="button" class="turn-back">Back</button></div>
+        <div class="flow" aria-label="Data flow">
+          <span>Phone photo</span><span>Test pad colors</span><span>pH & chlorine estimates</span><span>Tap history</span>
+        </div>
+        <div class="stack">TypeScript · Computer vision</div>
+        <dl><dt>My part</dt><dd>I built Hydro Alert with Ankita Kumari and Vivek Khandelwal. We presented it at IIT Delhi.</dd><dt>Challenge</dt><dd>Room lighting can change the apparent color of a test strip.</dd><dt>Next idea</dt><dd>Add a reference swatch to each photo to compensate for lighting.</dd></dl>
+        <button class="lab-btn" data-demo="hydro" aria-haspopup="dialog">Try demo</button>
+      </div>
+    </article>
+    <article data-lab="industrial">
+      <div class="project-face">
+        <button type="button" class="play-cover" data-demo="industrial" aria-label="Try the Industrial Brain demo" aria-haspopup="dialog">
+          <canvas id="industrial" width="204" height="118" aria-hidden="true"></canvas>
+          <span><svg aria-hidden="true" viewBox="0 0 16 16"><path d="M3 1h2v1h2v2h3v2h3v4h-3v2H7v2H5v1H3z"/></svg>Try demo</span>
+        </button>
+        <div class="copy">
         <h3>Industrial Brain</h3>
         <p>A search tool that connects factory manuals, maintenance logs, and incident reports. Operators can ask a question and trace the answer back to the documents.</p>
-        <small>Python · FastAPI · Knowledge graphs</small>
+        <button class="plan-key" aria-expanded="false" aria-controls="bp-industrial"><svg aria-hidden="true" viewBox="0 0 20 20"><path fill-rule="evenodd" d="M1 2h18v16H1zm2 2v12h14V4zm2 2h6v3h4v5h-2v-3H9V8H7v6H5z"/></svg>Blueprint</button><small>Python · FastAPI · Knowledge graphs</small>
         <a href="https://github.com/push-car1/Industrial-Brain" target="_blank" rel="noopener"><svg><use href="#github"/></svg>View on GitHub</a>
+      </div>
+      </div>
+      <div class="project-back" id="bp-industrial" inert aria-label="Industrial Brain engineering blueprint">
+        <div class="plan-head"><b>Industrial Brain</b><button type="button" class="turn-back">Back</button></div>
+        <div class="flow" aria-label="Data flow">
+          <span>Manuals & work orders</span><span>Neo4j + ChromaDB</span><span>Search agents</span><span>Answer with evidence</span>
+        </div>
+        <div class="stack">Python · FastAPI · LangGraph</div>
+        <dl><dt>My part</dt><dd>I worked on a search tool that connects maintenance records to factory procedures.</dd><dt>Challenge</dt><dd>The same fault can appear under several names across years of records.</dd><dt>Next idea</dt><dd>Let operators compare two incidents side by side.</dd></dl>
+        <button class="lab-btn" data-demo="industrial" aria-haspopup="dialog">Try demo</button>
       </div>
     </article>
   </div>
@@ -116,11 +158,36 @@
 </section>
 <section class="section" id="competitions">
   <h2><svg><use href="#cup"/></svg>Competitions</h2>
-  <ol class="events">
-    <li><div><h3>OpenEnv Hackathon</h3><p>I led Team BigByte at the Bengaluru grand finale. We trained an agent to manage a lunar habitat’s oxygen, carbon dioxide, water, food, and power.</p></div><a href="https://huggingface.co/spaces/tsrinath/Scaler-Round-2/blob/main/README.md" target="_blank" rel="noopener">Finalist · 2026</a></li>
-    <li><div><h3>BECon · Blueprint</h3><p>After placing in Bengaluru’s top three, our team presented Hydro Alert at the Blueprint finals at IIT Delhi.</p></div><a href="https://www.linkedin.com/in/pushkar-koppeti-698023378/" target="_blank" rel="noopener">Finalist · 2026</a></li>
-    <li><div><h3>ET AI Hackathon</h3><p>For problem statement 8, I worked on Industrial Brain to help plant operators find answers across years of technical records.</p></div><a href="https://github.com/push-car1/Industrial-Brain" target="_blank" rel="noopener">Project · 2026</a></li>
+  <div class="exhibit">
+    <div class="voyage">
+      <div class="map-sheet">
+        <canvas id="india" aria-hidden="true" width="256" height="224"></canvas>
+        <button class="map-pin north" aria-pressed="false" aria-label="New Delhi, BECon finals"><i></i>New Delhi</button>
+        <button class="map-pin south" aria-pressed="true" aria-label="Bengaluru, OpenEnv and BECon"><i></i>Bengaluru</button>
+      </div>
+      <div class="stops" aria-live="polite">
+        <div id="south-stop">
+          <button data-prize="0">OpenEnv grand finale</button>
+          <button data-prize="1" data-round="regional">BECon regional round</button>
+        </div>
+        <div id="north-stop" hidden><button data-prize="1">BECon finals at IIT Delhi</button></div>
+      </div>
+    </div>
+    <div class="shelf">
+      <div class="shelf-title">Trophy room</div>
+      <ol class="events">
+    <li><button class="relic" type="button" aria-label="Inspect OpenEnv Hackathon award display" data-prize="0" aria-haspopup="dialog"><canvas width="88" height="92" id="prize-0" aria-hidden="true"></canvas></button>
+        <div class="event-copy"><h3><button type="button" data-prize="0" aria-haspopup="dialog">OpenEnv Hackathon</button></h3><p>I led Team BigByte at the Bengaluru grand finale. We trained an agent to manage a lunar habitat’s oxygen, carbon dioxide, water, food, and power.</p>
+        <div class="event-links"><a href="https://huggingface.co/spaces/tsrinath/Scaler-Round-2/blob/main/README.md" target="_blank" rel="noopener">Finalist · 2026</a><button type="button" data-prize="0" aria-haspopup="dialog">Inspect</button></div></div></li>
+    <li><button class="relic" type="button" aria-label="Inspect BECon · Blueprint award display" data-prize="1" aria-haspopup="dialog"><canvas width="88" height="92" id="prize-1" aria-hidden="true"></canvas></button>
+        <div class="event-copy"><h3><button type="button" data-prize="1" aria-haspopup="dialog">BECon · Blueprint 6.0</button></h3><p>After placing in Bengaluru’s top three, our team presented Hydro Alert at the Blueprint finals at IIT Delhi.</p>
+        <div class="event-links"><a href="https://www.linkedin.com/in/pushkar-koppeti-698023378/" target="_blank" rel="noopener">National finalist · 2026</a><button type="button" data-prize="1" aria-haspopup="dialog">Inspect</button><button type="button" data-cert="1" aria-haspopup="dialog">View certificate</button></div></div></li>
+    <li><button class="relic" type="button" aria-label="Inspect ET AI Hackathon 2.0 participation badge" data-prize="2" aria-haspopup="dialog"><canvas width="88" height="92" id="prize-2" aria-hidden="true"></canvas></button>
+        <div class="event-copy"><h3><button type="button" data-prize="2" aria-haspopup="dialog">ET AI Hackathon 2.0</button></h3><p>For problem statement 8, I worked on Industrial Brain to help plant operators find answers across years of technical records.</p>
+        <div class="event-links"><a href="https://github.com/push-car1/Industrial-Brain" target="_blank" rel="noopener">Participant · 2026</a><button type="button" data-prize="2" aria-haspopup="dialog">Inspect</button><button type="button" data-cert="2" aria-haspopup="dialog">View certificate</button></div></div></li>
   </ol>
+    </div>
+  </div>
 </section>
 <section class="section about" id="about">
   <canvas id="desk" width="204" height="136" aria-hidden="true"></canvas>
@@ -253,6 +320,10 @@
 </dialog>
 <div id="counter" hidden aria-hidden="true"><span>◀◀ Rewind</span><progress max="6" value="0"></progress><output></output></div>
 <dialog id="origin" aria-label="Early HTML portfolio"></dialog>
+<dialog id="workbench" aria-labelledby="lab-name">
+  <div class="lab-top"><div><span id="lab-label"></span><h2 id="lab-name"></h2></div><button class="lab-close" aria-label="Close" type="button"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M1 1h3v2h2v2h4V3h2V1h3v3h-2v2h-2v4h2v2h2v3h-3v-2h-2v-2H6v2H4v2H1v-3h2v-2h2V6H3V4H1z"/></svg></button></div>
+  <div id="lab-body"></div>
+</dialog>
 <script src="landscape.js"></script>
 <script src="dock.js"></script>
 <script src="rain.js"></script>
@@ -261,6 +332,7 @@
 <script src="outpost.js"></script>
 <script src="depths.js"></script>
 <script src="time.js"></script>
+<script src="arcade.js"></script>
 <script src="journal.js"></script>
 <script src="ink.js"></script>
 <script src="cosmos.js"></script>

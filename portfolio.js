@@ -26,8 +26,9 @@ $('copy').onclick=async()=>{
 };
 
 // Miniature landscapes, painted directly into the project covers.
-function poster(id,colors){
-  const c=$(id).getContext('2d');
+function poster(id,colors,t=0,target=$(id),outage=false){
+  const c=target.getContext('2d');
+  c.save();c.scale(target.width/204,target.height/(id==='desk'?136:118));
   let seed=4515;
   const rnd=()=>((seed=Math.imul(seed,1664525)+1013904223>>>0)/4294967296);
   const box=(x,y,w,h,color)=>{c.fillStyle=color;c.fillRect(Math.round(x),Math.round(y),Math.round(w),Math.round(h))};
@@ -45,7 +46,7 @@ function poster(id,colors){
   for(let j=0;j<100;j++){
     const x=rnd()*204,y=rnd()*82;
     box(x,y,1,1,'#fff6ddaf')
-    if(j%11===0){box(x-1,y,3,1,cream);box(x,y-1,1,3,cream)}
+    if(j%11===0){c.globalAlpha=.6+.4*Math.sin(t*3+j);box(x-1,y,3,1,cream);box(x,y-1,1,3,cream);c.globalAlpha=1}
   }
   function hills(y,amp,col){
     for(let x=0;x<204;x++){
@@ -64,11 +65,19 @@ function poster(id,colors){
       const r=x===56?19:13;
       disk(x,85,r,night);disk(x,85,r-2,'#e9e8ff');disk(x-3,87,r-3,'#7e85b6');
       box(x-r-2,84,2*r+4,16,night);box(x-r,86,2*r,9,'#53567f');
-      for(let i=x-r+2;i<x+r-3;i+=6)box(i,87,4,4,'#ffe589')
+      for(let i=x-r+2;i<x+r-3;i+=6)box(i,87,4,4,outage?(Math.sin(t*4+i)>0?'#ed6159':'#242745'):'#ffe589')
       shine(x,90,18,'#ff993643')
     }
     box(55,45,2,22,night);box(56,46,1,20,'#aacafa');box(57,45,14,8,'#ff555d');box(59,47,4,2,cream)
-    for(let i=0;i<34;i++){box(131+i,77-i*.22,1,10,i%6?'#14275b':'#a29bda');box(131+i,78-i*.22,1,1,'#e2e7ff')}
+    const slope=.2+.32*Math.sin(t*.75);
+    for(let i=0;i<34;i++){
+      const y=73-(i-16)*slope;
+      box(131+i,y,1,10,i%6?'#14275b':'#a29bda');box(131+i,y,1,1,'#e2e7ff')
+    }
+    const x=105+Math.abs((t*6)%60-30),step=Math.sin(t*8)>0?1:0;
+    box(x-1,92,9,9,night);box(x,93,7,7,cream);box(x+2,94,5,4,'#603b54');
+    box(x+3,94,3,2,'#ffc369');box(x,101,7,6,'#b0b7ec');box(x-2,101,3,4,cream);
+    box(x,107,2,2+step,cream);box(x+5,107,2,3-step,cream);
     box(146,84,3,18,night);
   }
   if(id==='hydro'){
@@ -76,7 +85,7 @@ function poster(id,colors){
     hills(66,18,'#3486a2');hills(75,10,'#195576');hills(82,8,'#093851');
     box(0,86,204,32,'#154967');
     for(let j=0;j<250;j++)box(rnd()*204,86+rnd()*32,1+rnd()*13,1,j%3?'#2b819280':'#50ddde7a');
-    shine(102,62,67,'#47fbeed6');
+    c.save();c.translate(0,Math.round(Math.sin(t*2.3)*3));shine(102,62,67,'#47fbeed6');
     for(let i=0;i<62;i++){
       const s=i<34?Math.floor(i*.64):Math.round(Math.sqrt(22**2-(i-40)**2));
       box(102-s,16+i,2*s+1,1,'#d5fffa');
@@ -84,7 +93,12 @@ function poster(id,colors){
       if(s>5)box(107-s,16+i,2*s-9,1,i>45?'#1e8ad8':'#43ecf5')
     }
     for(let i=0;i<11;i++)box(95-i*.56,40+i,3,3,cream);
-    box(86,56,3,4,cream);box(88,88,28,1,cream);box(82,89,6,1,cream);box(116,89,6,1,cream);box(85,91,34,1,'#89f5ff')
+    box(86,56,3,4,cream);c.restore();
+    for(let j=0;j<3;j++){
+      const r=(t*14+j*12)%36;c.globalAlpha=1-r/36;
+      box(102-r,90+r*.22,2*r,1,'#c6ffff');box(102-r,90-r*.16,2*r,1,'#c6ffff')
+    }
+    c.globalAlpha=1;box(88,88,28,1,cream);box(82,89,6,1,cream);box(116,89,6,1,cream);box(85,91,34,1,'#89f5ff')
   }
   if(id==='industrial'){
     shine(143,59,60,'#ffb757c9');disk(143,59,28,'#ffd37a');
@@ -94,14 +108,14 @@ function poster(id,colors){
       const y=26+rnd()*27;
       box(x,y,9,67,'#392644');box(x+7,y,2,62,'#bf5651');box(x-1,y,11,3,'#261e37');
       for(let i=0;i<3;i++)box(x,y+7+i*8,9,3,'#e78160');
-      for(let i=0;i<16;i++)disk(x+3-i*1.85,y-4-i,Math.round(2+i*.24),'#a9799244')
+      for(let i=0;i<16;i++)disk(x+3-i*1.85+Math.sin(t*2+i*.27)*i*.34,y-4-i+Math.sin(t*2+i)*1.1,Math.round(2+i*.24),'#a9799244')
     }
     for(let j=0;j<4;j++){
       for(let k=0;k<33;k++)box(j*33+k,69+k*.44,1,48,'#1d1c38');
       for(let k=0;k<5;k++)box(4+j*33+k*6,87,4,7,k%3?'#ff9d54':'#ffe183')
     }
     box(138,78,57,34,night);
-    for(let i=0;i<5;i++)box(144+i*10,84,5,6,'#e98449');
+    for(let i=0;i<5;i++)box(144+i*10,84,5,6,Math.cos(t*1.5+i)>-.55?'#ffb36a':'#7e4961');
     for(let x=0;x<204;x+=11)box(x,96+rnd()*8,12,24,night)
     for(let j=0;j<11;j++)shine(12+j*18,90,16,'#ff692944')
   }
@@ -120,6 +134,7 @@ function poster(id,colors){
     for(let i=0;i<17;i++)box(34+Math.sin(i*.45)*2,67+i,2,1,'#ffe8d98b')
     paintCat(c,174,112,1.04,2)
   }
+  c.restore()
 }
 poster('space',['#171536','#523d91','#d69aef']);
 poster('hydro',['#102947','#136687','#6de4df']);

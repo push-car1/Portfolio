@@ -37,9 +37,9 @@ const records=[
     label:'Hydro Alert',name:'Hydro Alert',field:'Computer vision',
     question:'If water quality changes at just one campus tap, how can a team spot it during a routine check?',
     parts:[
-      ['A camera and a test strip','Our team built Hydro Alert around an inexpensive chemical strip and a smartphone. A sample changes the colors of the test pads. We used image processing and machine learning to translate those colors into estimates for indicators such as pH and chlorine.'],
+      ['A camera and a test strip','Ankita Kumari, Vivek Khandelwal and I built Hydro Alert around an inexpensive chemical strip and a smartphone. A sample changes the colors of the test pads. We used image processing and machine learning to translate those colors into estimates for indicators such as pH and chlorine.'],
       ['Why the location matters','A reading from the main supply can miss a change at an individual outlet. Keeping the readings tied to each tap makes it possible to compare locations and flag a change for follow-up. Lighting can affect a photograph, so the readings are screening signals.'],
-      ['Taking it to the finals','The goal was to make routine monitoring affordable enough to repeat across a campus. We placed in Bengaluru’s top three and presented the project at the BECon 2026 Blueprint finals at IIT Delhi.']
+      ['Taking it to the finals','The goal was to make routine monitoring affordable enough to repeat across a campus. We placed in Bengaluru’s top three and presented the project at the BECon 2026 Blueprint 6.0 national finals at IIT Delhi.']
     ],
     tools:'TypeScript · Smartphone imaging · Computer vision · Machine learning',
     source:'https://github.com/push-car1/Hydro-Alert',link:'Explore on GitHub'
@@ -48,7 +48,7 @@ const records=[
     label:'Industrial AI',name:'Industrial Brain',field:'Knowledge graphs',
     question:'A pump has failed twice. The manual, the work orders and the incident report each tell a different part of the story. How can an operator see them together?',
     parts:[
-      ['Connecting the records','I worked on Industrial Brain for the ET AI Hackathon. The platform processes documents, tables and scanned pages. A knowledge graph in Neo4j represents how equipment, procedures and maintenance events relate to each other.'],
+      ['Connecting the records','I worked on Industrial Brain for the ET AI Hackathon 2.0. The platform processes documents, tables and scanned pages. A knowledge graph in Neo4j represents how equipment, procedures and maintenance events relate to each other.'],
       ['Finding evidence','ChromaDB stores numerical representations of text passages. That lets a search find related wording even when the question uses different terms. The graph adds precise links, such as which work orders refer to the same pump.'],
       ['An example investigation','An operator can ask about a pump’s maintenance history, compare the retrieved records with the procedure and follow up on recurring faults. Specialist agents coordinate the search, and a local language model summarizes the relevant material for review.']
     ],
